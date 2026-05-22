@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verificador de Boletos — RifaExpreess-PTY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#050505;--bg1:#0c0c0c;--bg2:#111;--bg3:#181818;
+  --line:#1c1c1c;--line2:#272727;
+  --txt:#EEEAE4;--muted:#5a5a5a;--muted2:#3a3a3a;
+  --red:#D94F2B;--red-dim:rgba(217,79,43,.1);
+  --green:#2E9E5B;--yellow:#C9921A;
+  --f-head:'Barlow Condensed',sans-serif;
+  --f-body:'Barlow',sans-serif;
+  --ease:.4s cubic-bezier(.25,.46,.45,.94);
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--f-body);background:var(--bg);color:var(--txt);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+button{font-family:var(--f-body);cursor:pointer}
+::-webkit-scrollbar{width:2px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--line2)}
+
+/* NAV */
+nav{position:fixed;inset:0 0 auto 0;z-index:200;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;background:rgba(5,5,5,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--f-head);font-size:1.05rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.logo-sym{width:26px;height:26px;border:1.5px solid var(--red);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nav-links{display:flex;gap:28px;list-style:none}
+.nav-links a{font-family:var(--f-head);font-size:.78rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);transition:color var(--ease)}
+.nav-links a:hover,.nav-links a.active{color:var(--txt)}
+.nav-cta{font-family:var(--f-head);font-size:.82rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--bg);background:var(--txt);border:none;padding:8px 18px;transition:opacity var(--ease);text-decoration:none;display:inline-block}
+.nav-cta:hover{opacity:.8}
+
+/* PAGE HEADER */
+.page-header{padding-top:56px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;min-height:38vh}
+.ph-left{display:flex;flex-direction:column;justify-content:flex-end;padding:52px 40px;border-right:1px solid var(--line);position:relative;overflow:hidden;animation:fadeUp .8s cubic-bezier(.25,.46,.45,.94) both}
+.ph-ghost{position:absolute;bottom:-12px;left:-8px;font-family:var(--f-head);font-weight:700;font-size:18vw;line-height:1;color:rgba(255,255,255,.02);user-select:none;pointer-events:none;white-space:nowrap}
+.ph-sup{display:flex;align-items:center;gap:10px;font-family:var(--f-head);font-size:.7rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.ph-sup-tick{width:20px;height:1px;background:var(--muted2)}
+.ph-title{font-family:var(--f-head);font-weight:700;font-size:clamp(3.5rem,6vw,6.5rem);line-height:.92;letter-spacing:.02em;text-transform:uppercase;color:var(--txt)}
+.ph-title em{font-style:italic;font-weight:300;color:var(--muted)}
+.ph-right{display:flex;flex-direction:column;justify-content:center;padding:52px 44px}
+.ph-right p{font-size:.9rem;font-weight:300;color:var(--muted);line-height:1.8;max-width:380px}
+.ph-note{display:flex;align-items:flex-start;gap:10px;margin-top:28px;padding:16px;border:1px solid var(--line2);background:rgba(255,255,255,.02)}
+.ph-note svg{flex-shrink:0;color:var(--muted);margin-top:1px}
+.ph-note p{font-size:.78rem;font-weight:300;color:var(--muted);line-height:1.65}
+
+/* SEARCH */
+.search-section{border-bottom:1px solid var(--line);background:var(--bg1)}
+.search-inner{max-width:1400px;margin:0 auto;padding:48px 40px}
+.search-label{font-family:var(--f-head);font-size:.65rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;display:block}
+.search-row{display:flex;gap:0;border:1px solid var(--line2)}
+.search-input{flex:1;background:transparent;border:none;outline:none;font-family:var(--f-head);font-size:1.1rem;font-weight:500;letter-spacing:.04em;color:var(--txt);padding:16px 20px}
+.search-input::placeholder{color:var(--muted2)}
+.search-sep{width:1px;background:var(--line2);flex-shrink:0}
+.btn-search{font-family:var(--f-head);font-size:.8rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--bg);background:var(--txt);border:none;padding:0 32px;display:flex;align-items:center;gap:10px;flex-shrink:0;transition:background var(--ease),color var(--ease)}
+.btn-search:hover{background:var(--red);color:#fff}
+.filter-row-search{display:flex;align-items:center;gap:0;margin-top:16px;border:1px solid var(--line)}
+.filter-label{font-family:var(--f-head);font-size:.65rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:0 16px;white-space:nowrap;border-right:1px solid var(--line);height:38px;display:flex;align-items:center}
+.filter-select{flex:1;background:transparent;border:none;outline:none;font-family:var(--f-head);font-size:.8rem;font-weight:500;letter-spacing:.06em;color:var(--muted);padding:0 16px;height:38px;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%235a5a5a' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+.filter-select option{background:var(--bg2);color:var(--txt)}
+.search-hint{font-size:.76rem;font-weight:300;color:var(--muted2);margin-top:10px;display:flex;align-items:center;gap:6px}
+
+/* RESULTS */
+.results-section{max-width:1400px;margin:0 auto;padding:60px 40px;display:none}
+.results-section.show{display:block}
+.loading-state{display:none;flex-direction:column;align-items:center;justify-content:center;padding:80px 0;gap:16px}
+.loading-state.show{display:flex}
+.spinner{width:32px;height:32px;border:2px solid var(--line2);border-top-color:var(--red);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-txt{font-family:var(--f-head);font-size:.75rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.no-results{display:none;flex-direction:column;align-items:center;justify-content:center;padding:80px 0;gap:12px;border:1px solid var(--line)}
+.no-results.show{display:flex}
+.no-results-icon{width:48px;height:48px;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;color:var(--muted);margin-bottom:8px}
+.no-results-title{font-family:var(--f-head);font-size:1.2rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--txt)}
+.no-results-sub{font-size:.82rem;font-weight:300;color:var(--muted)}
+.btn-reset{font-family:var(--f-head);font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:transparent;border:1px solid var(--line2);padding:9px 20px;margin-top:8px;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.btn-reset:hover{color:var(--txt);border-color:var(--muted2)}
+.res-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.res-count{font-family:var(--f-head);font-size:.7rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.res-count b{color:var(--txt)}
+
+/* TICKETS GRID */
+.tickets-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1px;background:var(--line)}
+.ticket-card{background:var(--bg1);transition:background var(--ease)}
+.ticket-card:hover{background:var(--bg2)}
+.tc-img-wrap{position:relative;overflow:hidden;height:160px}
+.tc-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease);filter:brightness(.65)}
+.ticket-card:hover .tc-img-wrap img{transform:scale(1.04);filter:brightness(.8)}
+.tc-img-wrap::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 30%,rgba(5,5,5,.85) 100%)}
+.tc-img-badge{position:absolute;top:12px;right:12px;z-index:1;font-family:var(--f-head);font-size:.58rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:4px 9px;border:1px solid}
+.badge-verified{color:var(--green);border-color:rgba(46,158,91,.25);background:rgba(46,158,91,.08)}
+.badge-winner{color:#C4953A;border-color:rgba(196,149,58,.3);background:rgba(196,149,58,.1)}
+.tc-cat{position:absolute;bottom:12px;left:12px;z-index:1;font-family:var(--f-head);font-size:.58rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.tc-body{padding:22px}
+.tc-rifa{font-family:var(--f-head);font-size:.65rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.tc-rifa-name{font-family:var(--f-head);font-size:1.2rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--txt);margin-bottom:20px;line-height:1.1}
+.tc-num-wrap{border:1px solid var(--line2);padding:16px;text-align:center;margin-bottom:16px;background:rgba(255,255,255,.02)}
+.tc-num-label{font-family:var(--f-head);font-size:.58rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.tc-num{font-family:var(--f-head);font-size:2.2rem;font-weight:700;letter-spacing:.08em;color:var(--txt);line-height:1}
+.tc-num.winner{color:var(--yellow)}
+.tc-info{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:16px;margin-bottom:0}
+.tc-info-row{display:flex;align-items:center;gap:12px}
+.tc-info-icon{width:32px;height:32px;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0}
+.tc-info-val{font-size:.82rem;font-weight:400;color:var(--muted)}
+.tc-status{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;border-top:1px solid var(--line);margin-top:16px}
+.tc-status-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 2s ease-in-out infinite;flex-shrink:0}
+.tc-status-dot.winner-dot{background:var(--yellow);animation:none}
+.tc-status-txt{font-family:var(--f-head);font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+.tc-status-txt.winner-txt{color:var(--yellow)}
+.tc-winner-banner{background:rgba(201,146,26,.06);border:1px solid rgba(201,146,26,.15);padding:12px 16px;margin-top:12px;text-align:center}
+.tc-winner-banner p{font-family:var(--f-head);font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--yellow)}
+.tc-winner-banner small{font-size:.72rem;font-weight:300;color:var(--muted);margin-top:4px;display:block}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+
+/* PAGINATION */
+.pagination{display:none;align-items:center;justify-content:center;gap:0;margin-top:40px;border:1px solid var(--line)}
+.pagination.show{display:flex}
+.pg-btn{font-family:var(--f-head);font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:transparent;border:none;padding:12px 24px;border-right:1px solid var(--line);display:flex;align-items:center;gap:8px;transition:all .2s}
+.pg-btn:last-child{border-right:none}
+.pg-btn:hover:not(:disabled){color:var(--txt);background:var(--bg2)}
+.pg-btn:disabled{opacity:.3;cursor:not-allowed}
+.pg-info{font-family:var(--f-head);font-size:.72rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:12px 24px;border-right:1px solid var(--line);flex:1;text-align:center}
+
+/* WA FLOAT */
+.wa-wrap{position:fixed;bottom:24px;right:24px;z-index:150;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.wa-label{display:flex;align-items:center;gap:7px;font-family:var(--f-head);font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--txt);background:var(--bg2);border:1px solid var(--line2);padding:7px 12px;white-space:nowrap;opacity:0;transform:translateY(4px) translateX(4px);transition:opacity .3s,transform .3s;pointer-events:none}
+.wa-wrap:hover .wa-label{opacity:1;transform:translateY(0) translateX(0)}
+.wa-float{width:48px;height:48px;background:#25D366;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 4px 20px rgba(37,211,102,.3);transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;text-decoration:none}
+.wa-float:hover{transform:scale(1.12);box-shadow:0 8px 36px rgba(37,211,102,.45)}
+
+/* FOOTER */
+footer{background:var(--bg1);border-top:1px solid var(--line)}
+.footer-bot{max-width:1400px;margin:0 auto;padding:28px 40px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.f-copy{font-family:var(--f-head);font-size:.65rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted2)}
+.f-back{display:flex;align-items:center;gap:8px;font-family:var(--f-head);font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);transition:color var(--ease)}
+.f-back:hover{color:var(--txt)}
+.f-back svg{transition:transform var(--ease)}
+.f-back:hover svg{transform:translateX(-3px)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{opacity:0;transform:translateY(18px);transition:opacity .65s cubic-bezier(.25,.46,.45,.94),transform .65s cubic-bezier(.25,.46,.45,.94)}
+.fade-up.in{opacity:1;transform:translateY(0)}
+
+@media(max-width:900px){
+  .page-header{grid-template-columns:1fr}
+  .ph-right{display:none}
+  .ph-left{padding:52px 24px 36px}
+  nav{padding:0 20px}
+  .search-inner{padding:36px 24px}
+  .results-section{padding:40px 24px}
+}
+@media(max-width:600px){
+  .nav-links{display:none}
+  .search-row{flex-direction:column}
+  .search-sep{display:none}
+  .btn-search{justify-content:center;padding:14px}
+  .filter-row-search{flex-direction:column}
+  .filter-label{border-right:none;border-bottom:1px solid var(--line)}
+  .tickets-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-sym">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1L11 11H1L6 1Z" stroke="#D94F2B" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    </div>
+    RifaExpreess-PTY
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Inicio</a></li>
+    <li><a href="index.html#rifas">Rifas Activas</a></li>
+    <li><a href="verificador.html" class="active">Verificar Boleto</a></li>
+  </ul>
+  <div>
+    <a href="index.html#rifas" class="nav-cta">Ver Rifas</a>
+  </div>
+</nav>
+
+<!-- HEADER -->
+<div class="page-header">
+  <div class="ph-left">
+    <div class="ph-ghost">CHECK</div>
+    <p class="ph-sup"><span class="ph-sup-tick"></span> Participaciones</p>
+    <h1 class="ph-title">Verificador<br><em>de Boletos</em></h1>
+  </div>
+  <div class="ph-right">
+    <p>Ingresa tu número de teléfono o número de boleto para consultar todas tus participaciones activas en las rifas de RifaExpreess-PTY.</p>
+    <div class="ph-note">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="margin-top:1px"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/><path d="M7 6v4M7 4.5v.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      <p>Los datos aparecen parcialmente ocultos por privacidad. Puedes buscar por número de teléfono completo o por el número específico de tu boleto.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div class="search-section">
+  <div class="search-inner fade-up">
+    <label class="search-label" for="searchInput">Número de teléfono o número de boleto</label>
+    <div class="search-row">
+      <input class="search-input" id="searchInput" type="text" placeholder="Ej: 8091234567  ó  00123" onkeydown="if(event.key==='Enter') buscar()">
+      <div class="search-sep"></div>
+      <button class="btn-search" onclick="buscar()">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 10.5l3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Buscar
+      </button>
+    </div>
+    <div class="filter-row-search">
+      <span class="filter-label">Filtrar por rifa</span>
+      <select class="filter-select" id="rifaFilter">
+        <option value="">Todas las rifas (opcional)</option>
+        <option value="mercedes">Mercedes Benz C300 AMG</option>
+        <option value="mazda">Mazda Demio Sport 2020</option>
+        <option value="iphones">4 iPhones 17 Pro Max</option>
+        <option value="efectivo">2 Premios de RD$100,000</option>
+      </select>
+    </div>
+    <p class="search-hint">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.1"/><path d="M6 5.5v3M6 4v.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+      Puedes buscar por tu número de teléfono completo o por el número específico de tu boleto
+    </p>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="results-section" id="resultsSection">
+  <div class="loading-state" id="loadingState">
+    <div class="spinner"></div>
+    <span class="loading-txt">Buscando tus boletos...</span>
+  </div>
+  <div class="no-results" id="noResults">
+    <div class="no-results-icon">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.3"/><path d="M7 7l4 4M11 7l-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+    </div>
+    <p class="no-results-title">No se encontraron boletos</p>
+    <p class="no-results-sub">Intenta con otro número de teléfono o boleto</p>
+    <button class="btn-reset" onclick="resetSearch()">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M10.5 5A4.5 4.5 0 102 7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M1.5 5.5l.5 1.5 1.5-.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Realizar nueva búsqueda
+    </button>
+  </div>
+  <div id="resultsContent" style="display:none">
+    <div class="res-head">
+      <p class="res-count" id="resCount"><b>0</b> boletos encontrados</p>
+      <button class="btn-reset" onclick="resetSearch()">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M10.5 5A4.5 4.5 0 102 7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M1.5 5.5l.5 1.5 1.5-.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Nueva búsqueda
+      </button>
+    </div>
+    <div class="tickets-grid" id="ticketsGrid"></div>
+    <div class="pagination" id="pagination">
+      <button class="pg-btn" id="btnPrev">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M8 2L3.5 6.5 8 11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Anterior
+      </button>
+      <span class="pg-info" id="pageInfo">Página 1 de 1</span>
+      <button class="pg-btn" id="btnNext">
+        Siguiente
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M5 2l4.5 4.5L5 11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-bot">
+    <span class="f-copy">© 2025 RifaExpreess-PTY — Verificador oficial</span>
+    <a href="index.html" class="f-back">
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M8 2L3.5 6.5 8 11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Volver al inicio
+    </a>
+  </div>
+</footer>
+
+<div class="wa-wrap">
+  <div class="wa-label">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 2.5h10a.5.5 0 01.5.5v6a.5.5 0 01-.5.5H5L2 12V3a.5.5 0 01.5-.5z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    ¿Dudas? Chatea con nosotros
+  </div>
+  <a href="https://api.whatsapp.com/message/MN5KSH52SOH7B1?autoload=1&app_absent=0" target="_blank" class="wa-float" aria-label="WhatsApp">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M11 2C6.029 2 2 6.029 2 11c0 1.634.437 3.167 1.199 4.487L2 20l4.644-1.18A8.963 8.963 0 0011 20c4.971 0 9-4.029 9-9s-4.029-9-9-9z" fill="rgba(255,255,255,.15)"/><path d="M8.2 7c.13 0 .22.005.32.008.1.003.24-.04.38.3.145.35.49 1.24.535 1.34.044.09.074.196.016.318-.058.12-.087.19-.174.296-.087.106-.182.228-.26.305-.086.086-.175.18-.074.354.1.174.444.74.96 1.192.648.576 1.374.756 1.578.862.173.086.274.07.375-.044.102-.114.43-.504.543-.672.113-.167.227-.14.377-.086.148.053.938.444 1.098.527.17.086.283.128.324.197.04.07.04.41-.1.808-.142.396-.582.724-1.008.806-.172.028-.314.042-.464.028-.172-.014-.654-.086-1.578-.63-1.068-.622-2.384-2.185-2.872-2.984-.488-.8-.17-1.297-.028-1.466.14-.164.228-.234.284-.335.072-.13.022-.241 0-.33L8.44 7.244C8.33 6.876 8.22 6.66 8.073 6.643A5.4 5.4 0 008.2 7z" fill="white"/></svg>
+  </a>
+</div>
+
+<script>
+const API_URL='/api';
+let currentPage=1,totalPages=1;
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.07});
+document.querySelectorAll('.fade-up').forEach(el=>io.observe(el));
+
+function buscar(page=1){
+  const search=document.getElementById('searchInput').value.trim();
+  if(!search){alert('Por favor ingresa un número de teléfono o boleto');return;}
+  if(!search.replace(/[^0-9]/g,'').length){alert('Solo puedes buscar por números de teléfono o boleto');return;}
+  currentPage=page;
+  const sec=document.getElementById('resultsSection');
+  sec.classList.add('show');
+  document.getElementById('loadingState').classList.add('show');
+  document.getElementById('noResults').classList.remove('show');
+  document.getElementById('resultsContent').style.display='none';
+  sec.scrollIntoView({behavior:'smooth',block:'start'});
+  const rifa=document.getElementById('rifaFilter').value;
+  let url=`${API_URL}/verificar-boleto?q=${encodeURIComponent(search)}&page=${page}`;
+  if(rifa)url+=`&rifa_id=${encodeURIComponent(rifa)}`;
+  fetch(url)
+    .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
+    .then(data=>{
+      document.getElementById('loadingState').classList.remove('show');
+      if(!data.success||!data.data.boletos||!data.data.boletos.length){
+        document.getElementById('noResults').classList.add('show');return;
+      }
+      renderBoletos(data.data.boletos);
+      totalPages=data.data.total_pages||1;
+      setupPag();
+    })
+    .catch(()=>{
+      document.getElementById('loadingState').classList.remove('show');
+      document.getElementById('noResults').classList.add('show');
+    });
+}
+
+const IMGS={
+  mercedes:'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=600&auto=format&fit=crop&q=80',
+  mazda:'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=600&auto=format&fit=crop&q=80',
+  iphones:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop&q=80',
+  efectivo:'https://images.unsplash.com/photo-1580519542036-c47de6196ba5?w=600&auto=format&fit=crop&q=80',
+};
+
+function getImg(titulo,imagen){
+  if(imagen)return`uploads/rifas/${imagen}`;
+  const t=(titulo||'').toLowerCase();
+  if(t.includes('mercedes'))return IMGS.mercedes;
+  if(t.includes('mazda'))return IMGS.mazda;
+  if(t.includes('iphone'))return IMGS.iphones;
+  return IMGS.efectivo;
+}
+
+function renderBoletos(boletos){
+  const grid=document.getElementById('ticketsGrid');
+  grid.innerHTML='';
+  document.getElementById('resCount').innerHTML=`<b>${boletos.length}</b> boleto${boletos.length!==1?'s':''} encontrado${boletos.length!==1?'s':''}`;
+  boletos.forEach(b=>{
+    const nombre=ofuscarNombre(b.nombre_display||b.compra_cliente_nombre||b.cliente_nombre||'');
+    const tel=ofuscarTelefono(b.cliente_telefono||'');
+    const ganador=b.es_ganador==1||b.es_ganador===true;
+    const card=document.createElement('div');
+    card.className='ticket-card';
+    card.innerHTML=`
+      <div class="tc-img-wrap">
+        <img src="${getImg(b.rifa_titulo,b.rifa_imagen)}" alt="${b.rifa_titulo||''}" onerror="this.src='${IMGS.efectivo}'">
+        <div class="tc-img-badge ${ganador?'badge-winner':'badge-verified'}">${ganador?'Ganador':'Verificado'}</div>
+        <span class="tc-cat">${b.rifa_categoria||''}</span>
+      </div>
+      <div class="tc-body">
+        <p class="tc-rifa">Rifa activa</p>
+        <h3 class="tc-rifa-name">${b.rifa_titulo||'Premio'}</h3>
+        <div class="tc-num-wrap">
+          <p class="tc-num-label">${ganador?'Tu boleto ganador':'N° de boleto'}</p>
+          <div class="tc-num${ganador?' winner':''}">${b.numero_boleto||'—'}</div>
+        </div>
+        <div class="tc-info">
+          <div class="tc-info-row">
+            <div class="tc-info-icon">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="5" r="2.5" stroke="currentColor" stroke-width="1.2"/><path d="M2 12c0-2.761 2.239-5 5-5s5 2.239 5 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            </div>
+            <span class="tc-info-val">${nombre}</span>
+          </div>
+          <div class="tc-info-row">
+            <div class="tc-info-icon">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M11 8.5c-.5.5-1 1-1.5 1S7 8 6 7s-2-3-2-3.5.5-1 1-1.5L6.5 4 5 6.5C5.5 7 7 8.5 7.5 9l2.5-1.5 1 1z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <span class="tc-info-val">${tel}</span>
+          </div>
+          <div class="tc-info-row">
+            <div class="tc-info-icon">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1.5" y="2.5" width="11" height="10" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M4.5 1v3M9.5 1v3M1.5 6h11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            </div>
+            <span class="tc-info-val">${formatFecha(b.fecha_compra)}</span>
+          </div>
+        </div>
+        <div class="tc-status">
+          <span class="tc-status-dot${ganador?' winner-dot':''}"></span>
+          <span class="tc-status-txt${ganador?' winner-txt':''}">${ganador?'Boleto Ganador':'Participación Activa'}</span>
+        </div>
+        ${ganador?`<div class="tc-winner-banner"><p>¡Felicidades! Eres el ganador</p><small>Nos pondremos en contacto contigo pronto</small></div>`:''}
+      </div>`;
+    grid.appendChild(card);
+  });
+  document.getElementById('resultsContent').style.display='block';
+}
+
+function setupPag(){
+  const pg=document.getElementById('pagination');
+  document.getElementById('pageInfo').textContent=`Página ${currentPage} de ${totalPages}`;
+  if(totalPages>1)pg.classList.add('show');else pg.classList.remove('show');
+  const prev=document.getElementById('btnPrev');
+  const next=document.getElementById('btnNext');
+  prev.disabled=currentPage===1;
+  next.disabled=currentPage===totalPages;
+  prev.onclick=()=>{if(currentPage>1)buscar(currentPage-1)};
+  next.onclick=()=>{if(currentPage<totalPages)buscar(currentPage+1)};
+}
+
+function resetSearch(){
+  document.getElementById('searchInput').value='';
+  document.getElementById('rifaFilter').value='';
+  document.getElementById('resultsSection').classList.remove('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function ofuscarNombre(n){
+  if(!n||n.length<=4)return n||'—';
+  return n.substring(0,4)+'***'+n.substring(n.length-2);
+}
+function ofuscarTelefono(t){
+  if(!t||t.length<=6)return t||'—';
+  return t.substring(0,4)+'*'.repeat(Math.min(t.length-6,4))+t.substring(t.length-2);
+}
+function formatFecha(f){
+  if(!f)return'Fecha no disponible';
+  const d=new Date(f);
+  if(isNaN(d.getTime()))return'Fecha no disponible';
+  return d.toLocaleDateString('es-DO',{year:'numeric',month:'short',day:'numeric'});
+}
+</script>
+</body>
+</html>
